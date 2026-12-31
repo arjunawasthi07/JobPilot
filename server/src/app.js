@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const db = require('./db');
+const { notify } = require('./events');
 
 const TYPES = ['log', 'sleep', 'slow', 'fail'];
 const app = express();
@@ -18,6 +19,7 @@ app.post('/api/jobs', async (req, res) => {
     return res.status(400).json({ error: 'idempotencyKey must be text' });
   try {
     const job = await db.job.create({ data: { type, payload, runAt: when, idempotencyKey } });
+    notify();
     res.status(201).json(job);
   } catch (e) {
     if (e.code !== 'P2002') throw e;
