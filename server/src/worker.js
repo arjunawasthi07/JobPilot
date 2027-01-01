@@ -3,7 +3,7 @@ const { claimJob, runJob } = require('./queue');
 const { notify } = require('./events');
 const handlers = require('./handlers');
 
-const workerId = `worker-${process.pid}`;
+const workerId = `worker-${require('os').hostname()}-${process.pid}`;
 
 async function main() {
   console.log(`${workerId} is waiting for jobs`);
