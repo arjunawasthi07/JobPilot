@@ -7,6 +7,11 @@ const TYPES = ['log', 'sleep', 'slow', 'fail'];
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
+app.set('trust proxy', 1);
+app.use(require('express-rate-limit').rateLimit({
+  windowMs: 60000, limit: 20, skip: (req) => req.method !== 'POST',
+  message: { error: 'Too many jobs. Wait a minute.' },
+}));
 
 app.post('/api/jobs', async (req, res) => {
   const { type, payload = {}, runAt, idempotencyKey } = req.body ?? {};
